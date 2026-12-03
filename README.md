@@ -88,10 +88,6 @@ Please also cite the original publication for each benchmark you use. For the Te
 
 Contributions are welcome, including new benchmark processes, new lab modules, bug fixes, and course materials. Please open an [issue](https://github.com/mukherjeeangan26/Digital_Twin_Examples/issues) to discuss an idea before submitting a pull request. New twins should follow the folder layout above and include a process `README.md`.
 
-## License
-
-*Choose and add a license, for example MIT for code and CC BY 4.0 for documentation, then state it here.*
-
 ## Contact
 
 Angan Mukherjee · [@mukherjeeangan26](https://github.com/mukherjeeangan26)
