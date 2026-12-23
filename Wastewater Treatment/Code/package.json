@@ -1,0 +1,16 @@
+{
+  "name": "bsm1-digital-twin",
+  "version": "1.0.0",
+  "description": "Browser-based digital twin of the BSM1 wastewater treatment benchmark",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/run_checks.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.1",
+    "three": "^0.170.0"
+  }
+}

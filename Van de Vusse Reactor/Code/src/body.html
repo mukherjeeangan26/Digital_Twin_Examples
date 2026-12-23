@@ -1,0 +1,93 @@
+</head>
+<body>
+  <div id="viewport"></div>
+  <header id="topbar">
+    <div class="badge"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="btext"><b>Van de Vusse Lab</b><small>Digital twin · teaching demo</small></span></div>
+    <div class="brand"><b>Van de Vusse CSTR · A → B → C, 2A → D</b><span class="sub" id="modeTxt"></span></div>
+    <div class="clock">
+      <button id="btnPlay" title="Play / pause (space)">❚❚</button>
+      <div class="clockface"><span class="clk-lbl">PLANT TIME <i id="runState">● running</i></span><span id="simTime">0 h 00 min</span></div>
+      <div class="speedbox"><span class="clk-lbl">SPEED</span>
+        <select id="speed"><option value="0.0002778">real time</option><option value="0.0166667">1 s = 1 min</option><option value="0.0833333" selected>1 s = 5 min</option><option value="0.25">1 s = 15 min</option><option value="1">1 s = 1 h</option></select>
+      </div>
+      <button id="btnFF" title="Integrate one hour of plant time now">⏩ +1 h</button>
+      <button id="btnReset" title="Restart at the Chen et al. operating point">↺ Reset</button>
+      <button id="btnEq" title="Model equations with live values (E)">∑ Equations</button>
+      <button id="btnLab" class="labbtn" title="Identification, control comparison, RTO, monitoring and hybrid-modelling labs (L)">Labs</button>
+    </div>
+    <div id="alarms"></div>
+  </header>
+
+  <aside id="left" class="panel">
+    <nav class="ptabs" data-group="left"><button data-tab="operate" class="on">Operate</button><button data-tab="control">Control</button><button data-tab="faults">Faults</button><button data-tab="view">View</button></nav>
+    <div class="tabpage" data-group="left" data-page="operate">
+      <h4>Set-points</h4>
+      <label>Product c<sub>B</sub> <output id="o_spCB"></output> mol/L<input type="range" id="spCB" min="0.6" max="1.15" step="0.005"></label>
+      <label>Reactor temperature T <output id="o_spT"></output> °C<input type="range" id="spT" min="100" max="135" step="0.5"></label>
+      <label>Operating branch (input multiplicity)<select id="branch"><option value="high">High throughput (D above the c_B maximum)</option><option value="low">Low throughput (D below the maximum)</option></select></label>
+      <div class="note" id="ssNote"></div>
+      <h4>Feed</h4>
+      <label>Feed concentration c<sub>A0</sub> <output id="o_cA0"></output> mol/L<input type="range" id="cA0" min="4" max="6" step="0.05"></label>
+      <label>Feed temperature T<sub>0</sub> <output id="o_T0"></output> °C<input type="range" id="T0" min="90" max="125" step="0.5"></label>
+      <p class="hint">The twin is told about feed changes you make here. Feed faults (Faults tab) are hidden from it, so the EKF has to estimate them.</p>
+      <h4>Scenarios</h4>
+      <div class="presets">
+        <button data-sc="cb1">c<sub>B</sub> 1.09 → 1.00</button><button data-sc="t120">T 114.2 → 120 °C</button><button data-sc="max">Push to the c<sub>B</sub> maximum</button><button data-sc="low">Switch to low branch</button><button data-sc="feed">Feed c<sub>A0</sub> −0.7 (hidden)</button><button data-sc="hot">Hot feed +8 °C (hidden)</button>
+      </div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="control" hidden>
+      <h4>Controller</h4>
+      <label class="row"><input type="radio" name="mode" value="manual"> <span>Manual (hold D and Q̇<sub>K</sub>)</span></label>
+      <label class="row"><input type="radio" name="mode" value="pi"> <span>Decentralised PI: T ← Q̇<sub>K</sub>, c<sub>B</sub> ← D</span></label>
+      <label class="row"><input type="radio" name="mode" value="mpc"> <span>Linear MPC (offset-free, linearised at the set-point)</span></label>
+      <label class="row"><input type="radio" name="mode" value="nmpc"> <span>Nonlinear MPC (full model, single shooting)</span></label>
+      <label>c<sub>B</sub> feedback signal<select id="cbSrc"><option value="ekf">EKF estimate (every 5 s)</option><option value="analyser">HPLC analyser (2-min sample, 2-min delay)</option></select></label>
+      <div id="ctlBody"></div>
+      <div id="tripBox"></div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="faults" hidden>
+      <p class="hint">Faults act on the plant only. The twin runs the nominal model with the same inputs and flags residuals (Labs → Monitoring).</p>
+      <div id="faultList"></div>
+      <button id="btnClearF" class="wide">Clear all faults</button>
+      <label>Residual alarm threshold <output id="o_thr">1.0</output> (normalised)<input type="range" id="thr" min="0.3" max="4" step="0.1" value="1"></label>
+      <button id="btnResync" class="wide">Re-synchronise the twin with the plant</button>
+    </div>
+    <div class="tabpage" data-group="left" data-page="view" hidden>
+      <label class="row"><input type="checkbox" id="optFlows" checked> <span>Animated flows</span></label>
+      <label class="row"><input type="checkbox" id="optTags" checked> <span>Instrument tags</span></label>
+      <label class="row"><input type="checkbox" id="optValves" checked> <span>Actuator tags</span></label>
+      <label class="row"><input type="checkbox" id="optLabels" checked> <span>Unit names</span></label>
+      <label class="row"><input type="checkbox" id="optSpin"> <span>Slow orbit</span></label>
+      <p class="hint">Click the reactor, thermostat, feed, analyser or control PC to inspect it · double-click to fly there · Esc to go back · E for equations · L for labs · Space to pause.</p>
+      <h4>Colours</h4><div class="legend"><span><i style="background:#f1e3b8"></i>Reactant A (feed)</span><span><i style="background:#c5050c"></i>Product B</span><span><i style="background:#5a3a1c"></i>By-products C, D</span><span><i style="background:#9b0000"></i>Jacket coolant (pale = cold, red = hot)</span></div>
+    </div>
+  </aside>
+
+  <main id="stage"></main>
+  <div id="stagebar"><div class="sb-views"><span class="sb-lbl">View</span>
+    <button data-view="overview" class="on">Rig</button><button data-view="reactor">Reactor</button><button data-view="thermo">Thermostat</button><button data-view="feed">Feed</button><button data-view="analyser">Analyser</button><button data-view="daq">Control PC</button>
+  </div></div>
+
+  <aside id="right" class="panel">
+    <div class="card insetcard" hidden><h3 id="inspTitle"></h3><div id="inset" class="inset"></div></div>
+    <div id="inspector" class="card"></div>
+    <div id="charts" class="card">
+      <nav class="ptabs" data-group="charts"><button data-tab="trends" class="on">Trends</button><button data-tab="events">Events</button></nav>
+      <div class="tabpage cpage" data-group="charts" data-page="trends">
+        <div class="trendopts">
+          <select id="trendKey"><option value="conc">Concentrations</option><option value="temp">Temperatures</option><option value="inp">Manipulated inputs</option><option value="econ">Economics</option><option value="est">EKF estimates</option><option value="resid">Twin residuals</option></select>
+          <select id="trendWin"><option value="0.25">last 15 min</option><option value="0.5">last 30 min</option><option value="1">last 1 h</option><option value="2" selected>last 2 h</option><option value="6">last 6 h</option><option value="24">last 24 h</option></select>
+        </div>
+        <canvas id="chTrend"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="events" hidden><div class="eventlog"><ol id="eventLog"></ol></div></div>
+    </div>
+  </aside>
+  <div id="eqPanel" hidden><div class="eqtop"><h3>∑ Model equations <small>— general form + live values</small></h3><button id="eqClose">✕</button></div><div id="eqBody"></div></div>
+  <div id="labPanel" hidden>
+    <div class="eqtop"><h3>Labs <small>— experiments run on copies of the live plant, so it keeps running</small></h3><button id="labClose">✕</button></div>
+    <nav class="ptabs labtabs" data-group="lab"><button data-tab="ident" class="on">Identification &amp; tuning</button><button data-tab="ctl">Control comparison</button><button data-tab="rto">Steady state &amp; optimization</button><button data-tab="monitor">Monitoring, EKF &amp; diagnosis</button><button data-tab="hybrid">Hybrid modelling</button></nav>
+    <div id="labBody"></div>
+  </div>
+  <div id="busy" hidden>Integrating one hour of plant time…</div>
+  <div id="hoverTip" hidden></div>

@@ -1,0 +1,91 @@
+</head>
+<body>
+  <div id="viewport"></div>
+  <header id="topbar">
+    <div class="badge"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="btext"><b>BSM1 Lab</b><small>Digital twin · teaching demo</small></span></div>
+    <div class="brand"><b>Wastewater Treatment · BSM1</b><span class="sub" id="modeTxt"></span></div>
+    <div class="clock">
+      <button id="btnPlay" title="Play / pause (space)">❚❚</button>
+      <div class="clockface"><span class="clk-lbl">PLANT TIME <i id="runState">● running</i></span><span id="simTime">Day 0 · 00:00</span></div>
+      <div class="speedbox"><span class="clk-lbl">SPEED</span>
+        <select id="speed"><option value="0.0104167">1 s = 15 min</option><option value="0.0416667" selected>1 s = 1 h</option><option value="0.25">1 s = 6 h</option><option value="1">1 s = 1 day</option></select>
+      </div>
+      <button id="btnFF" title="Integrate one day of plant time now">⏩ +1 day</button>
+      <button id="btnReset" title="Restart at the closed-loop steady state">↺ Reset</button>
+      <button id="btnEq" title="Model equations with live values (E)">∑ Equations</button>
+      <button id="btnLab" class="labbtn" title="Identification, strategy evaluation, design, monitoring and hybrid-modelling labs (L)">Labs</button>
+    </div>
+    <div id="alarms"></div>
+  </header>
+
+  <aside id="left" class="panel">
+    <nav class="ptabs" data-group="left"><button data-tab="operate" class="on">Operate</button><button data-tab="control">Control</button><button data-tab="faults">Faults</button><button data-tab="view">View</button></nav>
+    <div class="tabpage" data-group="left" data-page="operate">
+      <h4>Influent</h4>
+      <label>Scenario<select id="infSel"><option value="constant">Constant (BSM1 average)</option><option value="dry" selected>Dry weather (synthetic diurnal)</option><option value="rain">Rain event (days 8.5–11 of each 14-day cycle)</option><option value="storm">Storm events (days 8.4 and 10.4)</option><option value="file">Loaded influent file</option></select></label>
+      <label>Load influent file (t SI SS XI XS XBH XBA XP SO SNO SNH SND XND SALK Q)<input type="file" id="infFile" accept=".txt,.csv,.dat,.asc"></label>
+      <div class="note" id="infNote"></div>
+      <label>Temperature (hidden from the twin's 15 °C model)<select id="tempSel"><option value="const">15 °C constant (BSM1)</option><option value="vary">Varying 11–19 °C</option><option value="cold">Cold 11 °C</option></select></label>
+      <h4>Set-points</h4>
+      <label>DO tank 5 <output id="o_spDO"></output> g O₂/m³<input type="range" id="spDO" min="0.3" max="4" step="0.05"></label>
+      <label>Nitrate tank 2 <output id="o_spNO"></output> g N/m³<input type="range" id="spNO" min="0.2" max="4" step="0.05"></label>
+      <label>Ammonium tank 5 (ABAC) <output id="o_spNH"></output> g N/m³<input type="range" id="spNH" min="0.3" max="4" step="0.05"></label>
+      <h4>Hand-set flows and aeration</h4>
+      <label>Return sludge Q<sub>r</sub> <output id="o_Qr"></output> m³/d<input type="range" id="Qr" min="4000" max="40000" step="100"></label>
+      <label>Waste sludge Q<sub>w</sub> <output id="o_Qw"></output> m³/d<input type="range" id="Qw" min="50" max="900" step="5"></label>
+      <label>K<sub>La</sub> tanks 3 &amp; 4 <output id="o_KL34"></output> d⁻¹<input type="range" id="KL34" min="0" max="360" step="5"></label>
+      <div class="note" id="srtNote"></div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="control" hidden>
+      <h4>Strategy</h4>
+      <label class="row"><input type="radio" name="strat" value="open"> Open loop (fixed K<sub>La5</sub>, Q<sub>a</sub>)</label>
+      <label class="row"><input type="radio" name="strat" value="pi"> BSM1 default: DO and nitrate PI</label>
+      <label class="row"><input type="radio" name="strat" value="abac"> Ammonium-based aeration control (cascade)</label>
+      <div id="ctlBody"></div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="faults" hidden>
+      <p class="hint">Faults act on the plant only. The twin runs a nominal ASM1 model with the same inputs and flags residuals (Labs → Monitoring).</p>
+      <div id="faultList"></div>
+      <button id="btnClearF" class="wide">Clear all faults</button>
+      <label>Residual alarm threshold <output id="o_thr">1.0</output> (normalised)<input type="range" id="thr" min="0.3" max="4" step="0.1" value="1"></label>
+      <button id="btnResync" class="wide">Re-synchronise the twin with the plant</button>
+    </div>
+    <div class="tabpage" data-group="left" data-page="view" hidden>
+      <label class="row"><input type="checkbox" id="optFlows" checked> Animated pipe flows</label>
+      <label class="row"><input type="checkbox" id="optTags" checked> Instrument tags</label>
+      <label class="row"><input type="checkbox" id="optValves" checked> Aeration K<sub>La</sub> tags</label>
+      <label class="row"><input type="checkbox" id="optLabels" checked> Unit names</label>
+      <label class="row"><input type="checkbox" id="optSpin"> Slow orbit</label>
+      <p class="hint">Click a tank, the clarifier, pumps or blowers to inspect them · double-click to fly there · Esc to go back · E for equations · L for labs · Space to pause.</p>
+      <h4>Pipe colours</h4><div class="legend" id="legend"></div>
+    </div>
+  </aside>
+
+  <main id="stage"></main>
+  <div id="stagebar"><div class="sb-views"><span class="sb-lbl">View</span>
+    <button data-view="overview" class="on">Plant</button><button data-view="inf">Influent</button><button data-view="reactor">Bioreactor</button><button data-view="t5">Tank 5</button><button data-view="blower">Blowers</button><button data-view="clar">Clarifier</button><button data-view="ras">Sludge</button><button data-view="eff">Effluent</button>
+  </div></div>
+
+  <aside id="right" class="panel">
+    <div class="card insetcard" hidden><h3 id="inspTitle"></h3><div id="inset" class="inset"></div></div>
+    <div id="inspector" class="card"></div>
+    <div id="charts" class="card">
+      <nav class="ptabs" data-group="charts"><button data-tab="trends" class="on">Trends</button><button data-tab="events">Events</button></nav>
+      <div class="tabpage cpage" data-group="charts" data-page="trends">
+        <div class="trendopts">
+          <select id="trendKey"><option value="eff">Effluent quality</option><option value="ctl">Control loops</option><option value="inf">Influent &amp; temperature</option><option value="energy">Energy &amp; pollution load</option><option value="clar">Clarifier</option><option value="resid">Twin residuals</option></select>
+          <select id="trendWin"><option value="0.5">last 12 h</option><option value="1">last 1 day</option><option value="3" selected>last 3 days</option><option value="7">last 7 days</option><option value="14">last 14 days</option></select>
+        </div>
+        <canvas id="chTrend"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="events" hidden><div class="eventlog"><ol id="eventLog"></ol></div></div>
+    </div>
+  </aside>
+  <div id="eqPanel" hidden><div class="eqtop"><h3>∑ Model equations <small>— general form + live values</small></h3><button id="eqClose">✕</button></div><div id="eqBody"></div></div>
+  <div id="labPanel" hidden>
+    <div class="eqtop"><h3>Labs <small>— experiments run on copies of the live plant, so it keeps running</small></h3><button id="labClose">✕</button></div>
+    <nav class="ptabs labtabs" data-group="lab"><button data-tab="ident" class="on">Identification &amp; tuning</button><button data-tab="eval">Strategy evaluation (EQI · OCI)</button><button data-tab="design">Design &amp; optimization</button><button data-tab="monitor">Monitoring &amp; fault diagnosis</button><button data-tab="hybrid">Hybrid modelling</button></nav>
+    <div id="labBody"></div>
+  </div>
+  <div id="busy" hidden>Integrating one day of plant time…</div>
+  <div id="hoverTip" hidden></div>

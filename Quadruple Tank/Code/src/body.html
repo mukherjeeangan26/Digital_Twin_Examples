@@ -1,0 +1,113 @@
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <header id="topbar">
+    <div class="badge">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="btext"><b>QTP Lab</b><small>Digital twin · teaching demo</small></span>
+    </div>
+    <div class="brand"><b>Quadruple-Tank Process</b><span class="sub" id="modeTxt"></span></div>
+    <div class="clock">
+      <button id="btnPlay" title="Play / pause (space)">❚❚</button>
+      <div class="clockface"><span class="clk-lbl">RIG TIME <i id="runState">● running</i></span><span id="simTime">00:00:00</span></div>
+      <div class="speedbox"><span class="clk-lbl">SPEED</span>
+        <select id="speed" title="Simulation speed"><option value="1">1× · real time</option><option value="5" selected>5×</option><option value="20">20×</option><option value="60">60× · 1 s = 1 min</option></select>
+      </div>
+      <button id="btnFF" title="Integrate 10 min of rig time now">⏩ +10 min</button>
+      <button id="btnReset" title="Restart at the selected configuration's steady state">↺ Reset</button>
+      <button id="btnEq" title="Model equations with live values (E)">∑ Equations</button>
+      <button id="btnLab" class="labbtn" title="Identification, control, design, monitoring and hybrid-modelling labs (L)">Labs</button>
+    </div>
+    <div id="alarms"></div>
+  </header>
+
+  <aside id="left" class="panel">
+    <nav class="ptabs" data-group="left">
+      <button data-tab="operate" class="on">Operate</button><button data-tab="control">Control</button><button data-tab="faults">Faults</button><button data-tab="view">View</button>
+    </nav>
+    <div class="tabpage" data-group="left" data-page="operate">
+      <h4>Configuration</h4>
+      <div class="presets"><button data-cfg="minus">P− minimum phase</button><button data-cfg="plus">P+ non-minimum phase</button></div>
+      <div class="note" id="cfgNote"></div>
+      <h4>Valve splits</h4>
+      <label>γ<sub>1</sub> to tank 1 (rest to tank 4) <output id="o_g1"></output><input type="range" id="g1" min="0.05" max="0.95" step="0.01"></label>
+      <label>γ<sub>2</sub> to tank 2 (rest to tank 3) <output id="o_g2"></output><input type="range" id="g2" min="0.05" max="0.95" step="0.01"></label>
+      <h4>Set-points</h4>
+      <label>Tank 1 level h<sub>1</sub> <output id="o_r1"></output> cm<input type="range" id="r1" min="2" max="19" step="0.1"></label>
+      <div class="pv" id="pv1"></div>
+      <label>Tank 2 level h<sub>2</sub> <output id="o_r2"></output> cm<input type="range" id="r2" min="2" max="19" step="0.1"></label>
+      <div class="pv" id="pv2"></div>
+      <div class="note" id="ssNote"></div>
+      <h4>Scenarios</h4>
+      <div class="presets">
+        <button data-sc="h1up">h₁ +2 cm</button><button data-sc="h2up">h₂ +2 cm</button>
+        <button data-sc="both">Both +1.5 cm</button><button data-sc="back">Back to nominal</button>
+      </div>
+      <label class="row" style="margin-top:12px"><input type="checkbox" id="nonideal"> Real-rig non-idealities (discharge coefficient, pump curve, valve leakage)</label>
+    </div>
+    <div class="tabpage" data-group="left" data-page="control" hidden>
+      <h4>Controller</h4>
+      <div class="modes" id="modes">
+        <label class="row"><input type="radio" name="mode" value="manual"> Manual (open loop)</label>
+        <label class="row"><input type="radio" name="mode" value="pi"> Decentralized PI</label>
+        <label class="row"><input type="radio" name="mode" value="decoupled"> Decoupled PI (static inverse)</label>
+        <label class="row"><input type="radio" name="mode" value="mpc"> Model predictive control</label>
+      </div>
+      <div id="ctlBody"></div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="faults" hidden>
+      <p class="hint">Faults act on the rig. The twin is not told, so it has to detect them from its model residuals (see Labs → Monitoring).</p>
+      <div id="faultList"></div>
+      <button id="btnClearF" class="wide">Clear all faults</button>
+      <label>Residual alarm threshold <output id="o_thr">1.0</output> cm<input type="range" id="thr" min="0.3" max="3" step="0.1" value="1"></label>
+      <button id="btnResync" class="wide">Re-synchronise twin model with the rig</button>
+    </div>
+    <div class="tabpage" data-group="left" data-page="view" hidden>
+      <label class="row"><input type="checkbox" id="optFlows" checked> Animated pipe flows</label>
+      <label class="row"><input type="checkbox" id="optTags" checked> Instrument tags</label>
+      <label class="row"><input type="checkbox" id="optValves" checked> Valve positions</label>
+      <label class="row"><input type="checkbox" id="optLabels" checked> Equipment names</label>
+      <label class="row"><input type="checkbox" id="optSpin"> Slow orbit</label>
+      <p class="hint">Click a tank, pump or valve to inspect it · double-click to fly there · Esc to go back · E for equations · L for labs · Space to pause.</p>
+      <p class="hint">Tank radii are drawn 1.4× real size for visibility; levels are to scale (1 cm of water = 1 cm on the scale strip).</p>
+    </div>
+  </aside>
+
+  <main id="stage"></main>
+  <div id="stagebar">
+    <div class="sb-views">
+      <span class="sb-lbl">View</span>
+      <button data-view="overview" class="on">Rig</button><button data-view="upper">Upper tanks</button><button data-view="lower">Lower tanks</button><button data-view="valve1">Pump &amp; valve 1</button><button data-view="valve2">Pump &amp; valve 2</button><button data-view="daq">DAQ</button>
+    </div>
+  </div>
+
+  <aside id="right" class="panel">
+    <div class="card insetcard" hidden><h3 id="inspTitle"></h3><div id="inset" class="inset"></div></div>
+    <div id="inspector" class="card"></div>
+    <div id="charts" class="card">
+      <nav class="ptabs" data-group="charts"><button data-tab="trends" class="on">Trends</button><button data-tab="events">Events</button></nav>
+      <div class="tabpage cpage" data-group="charts" data-page="trends">
+        <div class="trendopts">
+          <select id="trendKey"><option value="levels">Controlled levels</option><option value="upper">Upper tanks &amp; EKF</option><option value="inputs">Pumps &amp; valves</option><option value="resid">Twin residuals</option></select>
+          <select id="trendWin"><option value="300">last 5 min</option><option value="900" selected>last 15 min</option><option value="1800">last 30 min</option><option value="3600">last 60 min</option></select>
+        </div>
+        <canvas id="chTrend"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="events" hidden><div class="eventlog"><ol id="eventLog"></ol></div></div>
+    </div>
+  </aside>
+
+  <div id="eqPanel" hidden>
+    <div class="eqtop"><h3>∑ Model equations <small>— general form + live values</small></h3><button id="eqClose">✕</button></div>
+    <div id="eqBody"></div>
+  </div>
+  <div id="labPanel" hidden>
+    <div class="eqtop"><h3>Labs <small>— experiments run on copies of the live rig, so it keeps running</small></h3><button id="labClose">✕</button></div>
+    <nav class="ptabs labtabs" data-group="lab">
+      <button data-tab="ident" class="on">Identification &amp; tuning</button><button data-tab="ctrl">Control comparison</button><button data-tab="design">Design &amp; optimization</button><button data-tab="monitor">Monitoring &amp; fault diagnosis</button><button data-tab="hybrid">Hybrid modelling</button>
+    </nav>
+    <div id="labBody"></div>
+  </div>
+  <div id="busy" hidden>Integrating 10 min of rig time…</div>
+  <div id="hoverTip" hidden></div>

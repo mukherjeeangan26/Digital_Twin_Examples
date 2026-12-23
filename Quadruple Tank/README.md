@@ -6,6 +6,9 @@ The twin is a single self-contained HTML file (`Quadruple Tank Digital Twin.html
 
 > **Fidelity.** The simulator solves the nonlinear mass balances of Johansson (2000) with the published parameters and both published operating points (P− and P+). The linearised time constants, gains, zeros and relative gain array (RGA) it reports match the paper: for example T = 63/90/24/30 s and λ₁₁ = 1.40 in P−; a right-half-plane zero at +0.013 s⁻¹ and λ₁₁ = −0.64 in P+. An optional "real-rig non-idealities" switch adds effects the textbook model leaves out, for hybrid-modelling exercises.
 
+> **This folder also contains** the sources the page is built from (`Code/`) and a ~1-hour walkthrough presentation (`quadruple_tank_twin.pdf`). The concept of a digital twin used here — data, physics, decisions, visualization and inference — follows
+> Zavala, Mukherjee and Flory, *Digital Twins for Chemical Engineering: Research, Education, and Outreach*, [arXiv:2612.27644](https://doi.org/10.48550/arXiv.2612.27644).
+
 ---
 
 ## Contents
@@ -21,7 +24,9 @@ The twin is a single self-contained HTML file (`Quadruple Tank Digital Twin.html
 9. [Keyboard shortcuts](#9-keyboard-shortcuts)
 10. [Variable reference](#10-variable-reference)
 11. [Limitations](#11-limitations)
-12. [References](#12-references)
+12. [The code in this folder](#12-the-code-in-this-folder)
+13. [Slides](#13-slides)
+14. [References](#14-references)
 
 ---
 
@@ -306,8 +311,91 @@ Validation is by **free-run simulation** on unseen test data: models see only th
 
 ---
 
-## 12. References
+## 12. The code in this folder
 
+The published page is a single self-contained HTML file. The `Code/` subfolder holds the sources it is built from,
+so the model, the estimator, the controllers and every lab algorithm can be read, checked and modified.
+
+```
+Code/
+├── package.json          # three.js, KaTeX and esbuild; npm run build
+├── build.mjs             # bundles src/ and writes ../Quadruple Tank Digital Twin.html
+├── tests/run_checks.mjs  # runs the model checks in Node, without a browser
+└── src/
+    ├── body.html         # the page markup (panels, tabs, canvases)
+    ├── style.css         # the stylesheet
+    ├── linalg.js         # small dense linear algebra (inverse, matrix exponential, …
+    ├── model.js          # Johansson's balances, steady states, linearisation, zeros …
+    ├── mpc.js            # constrained linear MPC: condensed prediction, move …
+    ├── plant.js          # the rig: RK4 integration, actuators, sensors, twelve …
+    ├── twin.js           # extended Kalman filter and the parallel nominal model …
+    ├── scene.js          # the 3D rig (three.js)
+    ├── chart.js          # canvas charts for the trends and the labs
+    ├── labtools.js       # FOPDT identification, neural network, PCA monitoring
+    ├── labs.js           # the five labs: identification, control comparison, …
+    └── main.js           # entry point: renderer, panels, inspector, trends, …
+```
+
+| File | What it contains |
+|---|---|
+| `src/linalg.js` | small dense linear algebra (inverse, matrix exponential, Jacobi eigenvalues, Kalman gain) |
+| `src/model.js` | Johansson's balances, steady states, linearisation, zeros and the relative gain |
+| `src/mpc.js` | constrained linear MPC: condensed prediction, move blocking, FISTA, offset-free Kalman filter |
+| `src/plant.js` | the rig: RK4 integration, actuators, sensors, twelve faults, four controllers, alarms, history |
+| `src/twin.js` | extended Kalman filter and the parallel nominal model with residuals |
+| `src/scene.js` | the 3D rig (three.js); it only displays the state of the plant |
+| `src/chart.js` | canvas charts for the trends and the labs |
+| `src/labtools.js` | FOPDT identification, neural network, PCA monitoring |
+| `src/labs.js` | the five labs: identification, control comparison, design, monitoring, hybrid modelling |
+| `src/main.js` | entry point: renderer, panels, inspector, trends, equations panel, simulation loop |
+
+**Build it**
+
+```bash
+cd Code
+npm install          # three.js, KaTeX, esbuild
+npm run build        # writes ../Quadruple Tank Digital Twin.html
+npm test             # runs the model checks in Node
+```
+
+`npm run build` bundles the ES modules with esbuild, inlines the KaTeX stylesheet and its woff2 fonts as data URLs,
+and writes the single HTML page one level up, next to this README. There is no server and no runtime dependency:
+the only external request the finished page makes is for the Google Fonts stylesheet, and it falls back to system
+fonts when offline.
+
+**How the sources relate to the published page.** The page in this folder was produced by this build from these
+sources; rebuilding reproduces it (the bundled code is identical up to the short internal names that the minifier
+assigns). The numerical core — integrators, estimators, controllers, identification, PCA and the neural networks —
+uses no numerical library, so every number the twin displays can be traced to code in `src/`.
+
+---
+
+## 13. Slides
+
+`quadruple_tank_twin.pdf` is a presentation that walks through the system, the twin and the Labs, built in the UW–Madison beamer theme.
+
+It is a ~1-hour walkthrough of the rig, the twin and every Labs tab, in seven parts:
+
+1. **What a digital twin is** — the five elements (data, physics, decisions, visualization, inference), why
+   visualization is central and inference its complement, and why an on-line connection is not what makes a twin.
+2. **The five elements of this twin** — what plays each role here, and how they are wired together.
+3. **The system and its physics** — the equations the code actually solves, with the sources of their parameters,
+   and an explicit account of what is verified and what is assumed.
+4. **Inputs, outputs and disturbances** — every control on the dashboard, every reading it produces, every fault.
+5. **Navigating the dashboard** — the 3D scene, the panels, and worked scenarios showing how the outputs answer a
+   change you make.
+6. **The Labs workspace** — one or two slides per lab, with results captured from the twin itself.
+7. **Using the twin** — courses and exercises, research uses, limitations, and the code.
+
+Every screenshot in the deck was captured from the published page of this twin, so the slides and the
+software cannot drift apart.
+
+
+---
+
+## 14. References
+
+- Zavala, V. M., Mukherjee, A., & Flory, J. C. (2026). Digital twins for chemical engineering: research, education, and outreach. *arXiv preprint* arXiv:2612.27644. [https://doi.org/10.48550/arXiv.2612.27644](https://doi.org/10.48550/arXiv.2612.27644)
 - Johansson, K. H. (2000). The quadruple-tank process: A multivariable laboratory process with an adjustable zero. *IEEE Transactions on Control Systems Technology*, 8(3), 456–465.
 - Bristol, E. H. (1966). On a new measure of interaction for multivariable process control. *IEEE Transactions on Automatic Control*, 11(1), 133–134.
 - Skogestad, S., & Postlethwaite, I. (2005). *Multivariable Feedback Control: Analysis and Design* (2nd ed.). Wiley.

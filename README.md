@@ -42,6 +42,15 @@ To add a process, append a row to the table above and create a subfolder with:
 
 Each process folder has its own `README.md` with a full walkthrough, a feature list, suggested course exercises, and references.
 
+Alongside the twin page, each process folder now also carries:
+
+- **`Code/`** — the readable, modular source the twin page is built from (`src/*.js`, `src/body.html`, `src/style.css`), an [esbuild](https://esbuild.github.io/) build script (`build.mjs`, `npm install && npm run build`) that regenerates the single-file `.html`, and a `tests/run_checks.mjs` suite of twelve physics and control checks for that process.
+- **`*_twin.pdf`** — an approximately one-hour lecture deck for the process, in the UW–Madison beamer theme, illustrated throughout with screenshots taken from the running twin.
+
+The decks follow the five-element view of a digital twin — physics, data, decisions, visualization and inference — set out in:
+
+> Zavala, V. M., Mukherjee, A., & Flory, J. (2026). *Digital Twins for Chemical Engineering: Research, Education, and Outreach*. arXiv:2612.27644. <https://doi.org/10.48550/arXiv.2612.27644>
+
 ---
 
 ## Getting started
@@ -78,6 +87,22 @@ If you use this repository in teaching materials, presentations, or publications
   year         = {2026},
   howpublished = {\url{https://github.com/mukherjeeangan26/Digital_Twin_Examples}},
   note         = {Version 1.0}
+}
+```
+
+Please also cite the paper that frames these twins and their use in research, education and outreach:
+
+> Zavala, V. M., Mukherjee, A., & Flory, J. (2026). **Digital Twins for Chemical Engineering: Research, Education, and Outreach.** arXiv:2612.27644. https://doi.org/10.48550/arXiv.2612.27644
+
+```bibtex
+@misc{zavala2026digitaltwinscheme,
+  author       = {Zavala, Victor M. and Mukherjee, Angan and Flory, Jason},
+  title        = {Digital Twins for Chemical Engineering: Research, Education, and Outreach},
+  year         = {2026},
+  eprint       = {2612.27644},
+  archivePrefix= {arXiv},
+  doi          = {10.48550/arXiv.2612.27644},
+  url          = {https://doi.org/10.48550/arXiv.2612.27644}
 }
 ```
 

@@ -6,7 +6,7 @@ The twin is a single self-contained HTML page. Open it in any modern desktop bro
 
 > **Teaching tool, not the official benchmark.** The simulator is a *reduced-order mechanistic model* written for this twin. Its parameters are tuned so the closed-loop steady state reproduces the published Mode 1 base case (reactor at 2705 kPa, 120.4 °C and 75 % level, about 22.9 m³/h of product at roughly 54/45 mol % G/H). It is **not** the original Downs & Vogel Fortran code. Responses are realistic in direction and size but will not match the original benchmark number for number. Do not use it to publish TEP fault-detection benchmark results.
 
-> **This folder also contains** the sources the page is built from (`Code/`) and a ~1-hour walkthrough presentation (`slides/`). The concept of a digital twin used here — data, physics, decisions, visualization and inference — follows
+> **This folder also contains** the sources the page is built from (`Code/`) and a ~1-hour walkthrough presentation (`tennessee_eastman_twin.pdf`). The concept of a digital twin used here — data, physics, decisions, visualization and inference — follows
 > Zavala, Mukherjee and Flory, *Digital Twins for Chemical Engineering: Research, Education, and Outreach*, [arXiv:2612.27644](https://doi.org/10.48550/arXiv.2612.27644).
 
 ---
@@ -566,17 +566,7 @@ uses no numerical library, so every number the twin displays can be traced to co
 
 ## 15. Slides
 
-`slides/` holds a presentation that walks through the system, the twin and the Labs, built in the
-UW–Madison beamer theme:
-
-```
-slides/
-├── tennessee_eastman_twin.pdf # the deck
-├── tennessee_eastman_twin.tex # its source
-├── twin_preamble.tex          # shared preamble (theme, colours, macros)
-├── beamer*.sty, UW_*.pdf      # the Wisconsin beamer theme
-└── figs/                      # screenshots captured from this twin
-```
+`tennessee_eastman_twin.pdf` is a presentation that walks through the system, the twin and the Labs, built in the UW–Madison beamer theme.
 
 It is a ~1-hour walkthrough of the process, the twin and every Labs tab, in seven parts:
 
@@ -591,15 +581,9 @@ It is a ~1-hour walkthrough of the process, the twin and every Labs tab, in seve
 6. **The Labs workspace** — one or two slides per lab, with results captured from the twin itself.
 7. **Using the twin** — courses and exercises, research uses, limitations, and the code.
 
-The figures in `figs/` are screenshots of this twin, captured from the published page, so the slides and the
+Every screenshot in the deck was captured from the published page of this twin, so the slides and the
 software cannot drift apart.
 
-Rebuild the deck with:
-
-```bash
-cd slides
-pdflatex tennessee_eastman_twin.tex && pdflatex tennessee_eastman_twin.tex
-```
 
 ---
 

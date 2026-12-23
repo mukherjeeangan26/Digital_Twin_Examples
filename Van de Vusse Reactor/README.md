@@ -16,6 +16,9 @@ The twin is one self-contained HTML file (`Van de Vusse Reactor Digital Twin.htm
 > - **Additions for teaching:** sensor noise, a sampled and delayed c<sub>B</sub> analyser, actuator limits, a temperature interlock, an economic margin and 12 faults. These are not part of the original benchmark.
 > - **Approximations:** the passive by-products C and D are tracked for display only. The operating margin uses illustrative prices, not market data.
 
+> **This folder also contains** the sources the page is built from (`Code/`) and a ~1-hour walkthrough presentation (`van_de_vusse_twin.pdf`). The concept of a digital twin used here — data, physics, decisions, visualization and inference — follows
+> Zavala, Mukherjee and Flory, *Digital Twins for Chemical Engineering: Research, Education, and Outreach*, [arXiv:2612.27644](https://doi.org/10.48550/arXiv.2612.27644).
+
 ---
 
 ## Contents
@@ -31,7 +34,9 @@ The twin is one self-contained HTML file (`Van de Vusse Reactor Digital Twin.htm
 9. [Keyboard shortcuts](#9-keyboard-shortcuts)
 10. [Reference tables](#10-reference-tables)
 11. [Limitations](#11-limitations)
-12. [References](#12-references)
+12. [The code in this folder](#12-the-code-in-this-folder)
+13. [Slides](#13-slides)
+14. [References](#14-references)
 
 ---
 
@@ -322,8 +327,93 @@ Every experiment runs on **copies** of the plant, so the live twin keeps running
 
 ---
 
-## 12. References
+## 12. The code in this folder
 
+The published page is a single self-contained HTML file. The `Code/` subfolder holds the sources it is built from,
+so the model, the estimator, the controllers and every lab algorithm can be read, checked and modified.
+
+```
+Code/
+├── package.json          # three.js, KaTeX and esbuild; npm run build
+├── build.mjs             # bundles src/ and writes ../Van de Vusse Reactor Digital Twin.html
+├── tests/run_checks.mjs  # runs the model checks in Node, without a browser
+└── src/
+    ├── body.html         # the page markup (panels, tabs, canvases)
+    ├── style.css         # the stylesheet
+    ├── linalg.js         # small dense linear algebra
+    ├── model.js          # Arrhenius kinetics, material and energy balances, …
+    ├── estimator.js      # the extended Kalman filter on [cA, cB, T, TK, ΔcA0, ΔT0]
+    ├── mpc.js            # linear MPC (condensed QP) and nonlinear MPC (single …
+    ├── plant.js          # the reactor: RK4, sensors, the delayed HPLC, twelve …
+    ├── twin.js           # the parallel nominal model and its residuals
+    ├── scene.js          # the 3D rig (three.js)
+    ├── chart.js          # canvas charts for the trends and the labs
+    ├── labtools.js       # FOPDT identification, neural network, PCA monitoring
+    ├── labs.js           # the five labs: identification, control comparison, steady …
+    └── main.js           # entry point: renderer, panels, inspector, trends, …
+```
+
+| File | What it contains |
+|---|---|
+| `src/linalg.js` | small dense linear algebra |
+| `src/model.js` | Arrhenius kinetics, material and energy balances, closed-form steady states, the c_B maximum, branch selection and linearisation |
+| `src/estimator.js` | the extended Kalman filter on [cA, cB, T, TK, ΔcA0, ΔT0] |
+| `src/mpc.js` | linear MPC (condensed QP) and nonlinear MPC (single shooting, move blocking) |
+| `src/plant.js` | the reactor: RK4, sensors, the delayed HPLC, twelve faults, four controllers, the interlock, the margin and the history |
+| `src/twin.js` | the parallel nominal model and its residuals |
+| `src/scene.js` | the 3D rig (three.js); it only displays the state of the plant |
+| `src/chart.js` | canvas charts for the trends and the labs |
+| `src/labtools.js` | FOPDT identification, neural network, PCA monitoring |
+| `src/labs.js` | the five labs: identification, control comparison, steady state and RTO, monitoring, hybrid |
+| `src/main.js` | entry point: renderer, panels, inspector, trends, equations panel, simulation loop |
+
+**Build it**
+
+```bash
+cd Code
+npm install          # three.js, KaTeX, esbuild
+npm run build        # writes ../Van de Vusse Reactor Digital Twin.html
+npm test             # runs the model checks in Node
+```
+
+`npm run build` bundles the ES modules with esbuild, inlines the KaTeX stylesheet and its woff2 fonts as data URLs,
+and writes the single HTML page one level up, next to this README. There is no server and no runtime dependency:
+the only external request the finished page makes is for the Google Fonts stylesheet, and it falls back to system
+fonts when offline.
+
+**How the sources relate to the published page.** The page in this folder was produced by this build from these
+sources; rebuilding reproduces it (the bundled code is identical up to the short internal names that the minifier
+assigns). The numerical core — integrators, estimators, controllers, identification, PCA and the neural networks —
+uses no numerical library, so every number the twin displays can be traced to code in `src/`.
+
+---
+
+## 13. Slides
+
+`van_de_vusse_twin.pdf` is a presentation that walks through the system, the twin and the Labs, built in the UW–Madison beamer theme.
+
+It is a ~1-hour walkthrough of the reactor, the twin and every Labs tab, in seven parts:
+
+1. **What a digital twin is** — the five elements (data, physics, decisions, visualization, inference), why
+   visualization is central and inference its complement, and why an on-line connection is not what makes a twin.
+2. **The five elements of this twin** — what plays each role here, and how they are wired together.
+3. **The system and its physics** — the equations the code actually solves, with the sources of their parameters,
+   and an explicit account of what is verified and what is assumed.
+4. **Inputs, outputs and disturbances** — every control on the dashboard, every reading it produces, every fault.
+5. **Navigating the dashboard** — the 3D scene, the panels, and worked scenarios showing how the outputs answer a
+   change you make.
+6. **The Labs workspace** — one or two slides per lab, with results captured from the twin itself.
+7. **Using the twin** — courses and exercises, research uses, limitations, and the code.
+
+Every screenshot in the deck was captured from the published page of this twin, so the slides and the
+software cannot drift apart.
+
+
+---
+
+## 14. References
+
+- Zavala, V. M., Mukherjee, A., & Flory, J. C. (2026). Digital twins for chemical engineering: research, education, and outreach. *arXiv preprint* arXiv:2612.27644. [https://doi.org/10.48550/arXiv.2612.27644](https://doi.org/10.48550/arXiv.2612.27644)
 - van de Vusse, J. G. (1964). Plug-flow type reactor versus tank reactor. *Chemical Engineering Science*, 19(12), 994–996.
 - Engell, S., & Klatt, K.-U. (1993). Nonlinear control of a non-minimum-phase CSTR. In *Proceedings of the American Control Conference*, 2941–2945.
 - Chen, H., Kremling, A., & Allgöwer, F. (1995). Nonlinear predictive control of a benchmark CSTR. In *Proceedings of the 3rd European Control Conference*, Rome, 3247–3252.
