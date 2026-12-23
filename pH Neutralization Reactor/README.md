@@ -23,6 +23,9 @@ The twin is one self-contained HTML file (`pH Neutralization Reactor Digital Twi
 >   - An optional hidden weak acid (acetic acid) and shifted pK values for the hybrid-modelling lab.
 > - **Cost model:** reagent prices and the off-spec penalty are illustrative.
 
+> **This folder also contains** the sources the page is built from (`Code/`) and a ~1-hour walkthrough presentation (`ph_neutralization_twin.pdf`). The concept of a digital twin used here — data, physics, decisions, visualization and inference — follows
+> Zavala, Mukherjee and Flory, *Digital Twins for Chemical Engineering: Research, Education, and Outreach*, [arXiv:2612.27644](https://doi.org/10.48550/arXiv.2612.27644).
+
 ---
 
 ## Contents
@@ -38,7 +41,9 @@ The twin is one self-contained HTML file (`pH Neutralization Reactor Digital Twi
 9. [Keyboard shortcuts](#9-keyboard-shortcuts)
 10. [Reference tables](#10-reference-tables)
 11. [Limitations](#11-limitations)
-12. [References](#12-references)
+12. [The code in this folder](#12-the-code-in-this-folder)
+13. [Slides](#13-slides)
+14. [References](#14-references)
 
 ---
 
@@ -306,8 +311,93 @@ Every experiment runs on **copies** of the plant, so the live twin keeps running
 
 ---
 
-## 12. References
+## 12. The code in this folder
 
+The published page is a single self-contained HTML file. The `Code/` subfolder holds the sources it is built from,
+so the model, the estimator, the controllers and every lab algorithm can be read, checked and modified.
+
+```
+Code/
+├── package.json          # three.js, KaTeX and esbuild; npm run build
+├── build.mjs             # bundles src/ and writes ../pH Neutralization Reactor Digital Twin.html
+├── tests/run_checks.mjs  # runs the model checks in Node, without a browser
+└── src/
+    ├── body.html         # the page markup (panels, tabs, canvases)
+    ├── style.css         # the stylesheet
+    ├── linalg.js         # small dense linear algebra
+    ├── model.js          # the reaction-invariant model, the charge balance, steady …
+    ├── estimator.js      # the extended Kalman filter on [h, Wa, Wb, acid load]
+    ├── nmpc.js           # nonlinear MPC: single shooting with the charge balance …
+    ├── plant.js          # the tank: RK4, the delayed and lagged probe, actuators, …
+    ├── twin.js           # the parallel nominal model and its residuals
+    ├── scene.js          # the 3D bench rig (three.js)
+    ├── chart.js          # canvas charts for the trends and the labs
+    ├── labtools.js       # FOPDT identification, neural network, PCA monitoring
+    ├── labs.js           # the five labs: identification, control comparison, …
+    └── main.js           # entry point: renderer, panels, inspector, trends, …
+```
+
+| File | What it contains |
+|---|---|
+| `src/linalg.js` | small dense linear algebra |
+| `src/model.js` | the reaction-invariant model, the charge balance, steady states and the titration slope |
+| `src/estimator.js` | the extended Kalman filter on [h, Wa, Wb, acid load] |
+| `src/nmpc.js` | nonlinear MPC: single shooting with the charge balance inside the prediction |
+| `src/plant.js` | the tank: RK4, the delayed and lagged probe, actuators, twelve faults, five strategies, the interlock and the cost |
+| `src/twin.js` | the parallel nominal model and its residuals |
+| `src/scene.js` | the 3D bench rig (three.js); it only displays the state of the plant |
+| `src/chart.js` | canvas charts for the trends and the labs |
+| `src/labtools.js` | FOPDT identification, neural network, PCA monitoring |
+| `src/labs.js` | the five labs: identification, control comparison, titration and design, monitoring, hybrid |
+| `src/main.js` | entry point: renderer, panels, inspector, trends, equations panel, simulation loop |
+
+**Build it**
+
+```bash
+cd Code
+npm install          # three.js, KaTeX, esbuild
+npm run build        # writes ../pH Neutralization Reactor Digital Twin.html
+npm test             # runs the model checks in Node
+```
+
+`npm run build` bundles the ES modules with esbuild, inlines the KaTeX stylesheet and its woff2 fonts as data URLs,
+and writes the single HTML page one level up, next to this README. There is no server and no runtime dependency:
+the only external request the finished page makes is for the Google Fonts stylesheet, and it falls back to system
+fonts when offline.
+
+**How the sources relate to the published page.** The page in this folder was produced by this build from these
+sources; rebuilding reproduces it (the bundled code is identical up to the short internal names that the minifier
+assigns). The numerical core — integrators, estimators, controllers, identification, PCA and the neural networks —
+uses no numerical library, so every number the twin displays can be traced to code in `src/`.
+
+---
+
+## 13. Slides
+
+`ph_neutralization_twin.pdf` is a presentation that walks through the system, the twin and the Labs, built in the UW–Madison beamer theme.
+
+It is a ~1-hour walkthrough of the rig, the twin and every Labs tab, in seven parts:
+
+1. **What a digital twin is** — the five elements (data, physics, decisions, visualization, inference), why
+   visualization is central and inference its complement, and why an on-line connection is not what makes a twin.
+2. **The five elements of this twin** — what plays each role here, and how they are wired together.
+3. **The system and its physics** — the equations the code actually solves, with the sources of their parameters,
+   and an explicit account of what is verified and what is assumed.
+4. **Inputs, outputs and disturbances** — every control on the dashboard, every reading it produces, every fault.
+5. **Navigating the dashboard** — the 3D scene, the panels, and worked scenarios showing how the outputs answer a
+   change you make.
+6. **The Labs workspace** — one or two slides per lab, with results captured from the twin itself.
+7. **Using the twin** — courses and exercises, research uses, limitations, and the code.
+
+Every screenshot in the deck was captured from the published page of this twin, so the slides and the
+software cannot drift apart.
+
+
+---
+
+## 14. References
+
+- Zavala, V. M., Mukherjee, A., & Flory, J. C. (2026). Digital twins for chemical engineering: research, education, and outreach. *arXiv preprint* arXiv:2612.27644. [https://doi.org/10.48550/arXiv.2612.27644](https://doi.org/10.48550/arXiv.2612.27644)
 - Hall, R. C., & Seborg, D. E. (1989). Modelling and self-tuning control of a multivariable pH neutralization process. Part I: Modelling and multiloop control. In *Proceedings of the American Control Conference*, 1822–1827.
 - Henson, M. A., & Seborg, D. E. (1994). Adaptive nonlinear control of a pH neutralization process. *IEEE Transactions on Control Systems Technology*, 2(3), 169–182.
 - Gustafsson, T. K., & Waller, K. V. (1983). Dynamic modeling and reaction invariant control of pH. *Chemical Engineering Science*, 38(3), 389–398.

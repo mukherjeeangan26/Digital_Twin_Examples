@@ -1,0 +1,93 @@
+</head>
+<body>
+  <div id="viewport"></div>
+  <header id="topbar">
+    <div class="badge"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="btext"><b>Fed-Batch Bioreactor Lab</b><small>Digital twin · teaching demo</small></span></div>
+    <div class="brand"><b>Penicillin Fed-Batch · 100 m³ (IndPenSim-style)</b><span class="sub" id="modeTxt"></span></div>
+    <div class="clock">
+      <button id="btnPlay" title="Play / pause (space)">❚❚</button>
+      <div class="clockface"><span class="clk-lbl">BATCH TIME <i id="runState">● running</i></span><span id="simTime">0.0 h</span></div>
+      <div class="speedbox"><span class="clk-lbl">SPEED</span>
+        <select id="speed"><option value="0.1">1 s = 6 min</option><option value="0.5">1 s = 30 min</option><option value="1" selected>1 s = 1 h</option><option value="3">1 s = 3 h</option><option value="8">1 s = 8 h</option></select>
+      </div>
+      <button id="btnFF" title="Integrate twelve hours of batch time now">⏩ +12 h</button>
+      <button id="btnReset" title="Inoculate a new batch">↺ New batch</button>
+      <button id="btnEq" title="Model equations with live values (E)">∑ Equations</button>
+      <button id="btnLab" class="labbtn" title="Loop tuning, feeding strategies, batch optimization, batch monitoring and hybrid-modelling labs (L)">Labs</button>
+    </div>
+    <div id="alarms"></div>
+  </header>
+
+  <aside id="left" class="panel">
+    <nav class="ptabs" data-group="left"><button data-tab="operate" class="on">Operate</button><button data-tab="control">Control</button><button data-tab="faults">Faults</button><button data-tab="view">View</button></nav>
+    <div class="tabpage" data-group="left" data-page="operate">
+      <h4>Batch</h4>
+      <div class="note" id="batchNote"></div>
+      <label>Harvest at <output id="o_tEnd"></output> h<input type="range" id="tEnd" min="120" max="300" step="5"></label>
+      <label class="row"><input type="checkbox" id="optVar" checked> <span>Batch-to-batch variability (inoculum, kinetics, feed, k<sub>L</sub>a)</span></label>
+      <label class="row"><input type="checkbox" id="optAuto" checked> <span>Start the next batch automatically after harvest</span></label>
+      <div class="presets"><button id="btnHarvest">Harvest now</button><button id="btnNew">New batch</button></div>
+      <h4>Recipe multipliers</h4>
+      <label>Sugar feed × <output id="o_scFs"></output><input type="range" id="scFs" min="0.6" max="1.4" step="0.02"></label>
+      <label>PAA feed × <output id="o_scFpaa"></output><input type="range" id="scFpaa" min="0.3" max="1.6" step="0.05"></label>
+      <label>Aeration × <output id="o_scFg"></output><input type="range" id="scFg" min="0.5" max="1.2" step="0.02"></label>
+      <label>Agitation × <output id="o_scN"></output><input type="range" id="scN" min="0.7" max="1.2" step="0.02"></label>
+      <label>Back-pressure × <output id="o_scPg"></output><input type="range" id="scPg" min="0.3" max="1.3" step="0.05"></label>
+      <h4>Set-points</h4>
+      <label>Temperature <output id="o_spT"></output> °C<input type="range" id="spT" min="20" max="30" step="0.1"></label>
+      <label>pH <output id="o_spPH"></output><input type="range" id="spPH" min="5.8" max="7.2" step="0.02"></label>
+    </div>
+    <div class="tabpage" data-group="left" data-page="control" hidden>
+      <h4>Sugar feeding strategy</h4>
+      <label class="row"><input type="radio" name="mode" value="recipe"> <span>Recipe (sequential batch control)</span></label>
+      <label class="row"><input type="radio" name="mode" value="dostat"> <span>DO-stat: trim the recipe to hold DO</span></label>
+      <label class="row"><input type="radio" name="mode" value="mu"> <span>Specific-growth-rate control on the soft-sensor biomass</span></label>
+      <label class="row"><input type="radio" name="mode" value="sctrl"> <span>Sugar-concentration control from at-line Raman</span></label>
+      <label class="row"><input type="radio" name="mode" value="opt" id="modeOpt"> <span>Optimized recipe (from Labs → Batch optimization)</span></label>
+      <div id="ctlBody"></div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="faults" hidden>
+      <p class="hint">Faults act on the plant only. The twin runs the nominal kinetics with the metered inputs, re-anchored to every offline sample, and flags residuals (Labs → Monitoring). Faults are cleared at the next batch.</p>
+      <div id="faultList"></div>
+      <button id="btnClearF" class="wide">Clear all faults</button>
+      <label>Residual alarm threshold <output id="o_thr">1.0</output> (normalised)<input type="range" id="thr" min="0.3" max="4" step="0.1" value="1"></label>
+      <button id="btnResync" class="wide">Re-synchronise the twin with the plant</button>
+    </div>
+    <div class="tabpage" data-group="left" data-page="view" hidden>
+      <label class="row"><input type="checkbox" id="optFlows" checked> <span>Animated flows</span></label>
+      <label class="row"><input type="checkbox" id="optTags" checked> <span>Instrument tags</span></label>
+      <label class="row"><input type="checkbox" id="optValves" checked> <span>Actuator tags</span></label>
+      <label class="row"><input type="checkbox" id="optLabels" checked> <span>Unit names</span></label>
+      <label class="row"><input type="checkbox" id="optSpin"> <span>Slow orbit</span></label>
+      <p class="hint">Click the fermenter, a feed, the air or off-gas system, the cooling water, the harvest tank or the control room to inspect it · double-click to fly there · Esc to go back · E for equations · L for labs · Space to pause.</p>
+      <h4>Flow colours</h4><div class="legend" id="legend"></div>
+    </div>
+  </aside>
+
+  <main id="stage"></main>
+  <div id="stagebar"><div class="sb-views"><span class="sb-lbl">View</span><button data-view="overview" class="on">Plant</button><button data-view="vessel">Fermenter</button><button data-view="sugar">Sugar</button><button data-view="paa">PAA</button><button data-view="air">Air</button><button data-view="offgas">Off-gas</button><button data-view="cooling">Cooling</button><button data-view="ph">pH</button><button data-view="harvest">Harvest</button><button data-view="daq">DCS</button></div></div>
+
+  <aside id="right" class="panel">
+    <div class="card insetcard" hidden><h3 id="inspTitle"></h3><div id="inset" class="inset"></div></div>
+    <div id="inspector" class="card"></div>
+    <div id="charts" class="card">
+      <nav class="ptabs" data-group="charts"><button data-tab="trends" class="on">Trends</button><button data-tab="events">Events</button><button data-tab="batches">Batches</button></nav>
+      <div class="tabpage cpage" data-group="charts" data-page="trends">
+        <div class="trendopts">
+          <select id="trendKey"><option value="conc">Concentrations</option><option value="gas">DO and off-gas</option><option value="loops">Temperature and pH loops</option><option value="feeds">Feeds and volume</option><option value="econ">Production</option><option value="resid">Twin residuals</option></select>
+          <select id="trendWin"><option value="0" selected>whole batch</option><option value="24">last 24 h</option><option value="72">last 72 h</option></select>
+        </div>
+        <canvas id="chTrend"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="events" hidden><div class="eventlog"><ol id="eventLog"></ol></div></div>
+      <div class="tabpage cpage" data-group="charts" data-page="batches" hidden><div class="eventlog" id="batchList"></div></div>
+    </div>
+  </aside>
+  <div id="eqPanel" hidden><div class="eqtop"><h3>∑ Model equations <small>— general form + live values</small></h3><button id="eqClose">✕</button></div><div id="eqBody"></div></div>
+  <div id="labPanel" hidden>
+    <div class="eqtop"><h3>Labs <small>— experiments run on copies of the live plant, so it keeps running</small></h3><button id="labClose">✕</button></div>
+    <nav class="ptabs labtabs" data-group="lab"><button data-tab="ident" class="on">Loop tuning</button><button data-tab="ctl">Feeding strategies</button><button data-tab="opt">Batch optimization</button><button data-tab="monitor">Batch monitoring &amp; quality</button><button data-tab="hybrid">Hybrid modelling</button></nav>
+    <div id="labBody"></div>
+  </div>
+  <div id="busy" hidden>Integrating twelve hours of batch time…</div>
+  <div id="hoverTip" hidden></div>

@@ -1,0 +1,92 @@
+</head>
+<body>
+  <div id="viewport"></div>
+  <header id="topbar">
+    <div class="badge"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="btext"><b>pH Neutralization Lab</b><small>Digital twin · teaching demo</small></span></div>
+    <div class="brand"><b>pH Neutralization · HNO₃ / NaHCO₃ / NaOH</b><span class="sub" id="modeTxt"></span></div>
+    <div class="clock">
+      <button id="btnPlay" title="Play / pause (space)">❚❚</button>
+      <div class="clockface"><span class="clk-lbl">PLANT TIME <i id="runState">● running</i></span><span id="simTime">0:00:00</span></div>
+      <div class="speedbox"><span class="clk-lbl">SPEED</span>
+        <select id="speed"><option value="1">real time</option><option value="10" selected>1 s = 10 s</option><option value="60">1 s = 1 min</option><option value="300">1 s = 5 min</option></select>
+      </div>
+      <button id="btnFF" title="Integrate ten minutes of plant time now">⏩ +10 min</button>
+      <button id="btnReset" title="Restart at the Henson & Seborg operating point (pH 7, 14 cm)">↺ Reset</button>
+      <button id="btnEq" title="Model equations with live values (E)">∑ Equations</button>
+      <button id="btnLab" class="labbtn" title="Identification, control comparison, titration & design, monitoring and hybrid-modelling labs (L)">Labs</button>
+    </div>
+    <div id="alarms"></div>
+  </header>
+
+  <aside id="left" class="panel">
+    <nav class="ptabs" data-group="left"><button data-tab="operate" class="on">Operate</button><button data-tab="control">Control</button><button data-tab="faults">Faults</button><button data-tab="view">View</button></nav>
+    <div class="tabpage" data-group="left" data-page="operate">
+      <h4>Set-points</h4>
+      <label>Effluent pH <output id="o_spPH"></output><input type="range" id="spPH" min="3" max="11" step="0.05"></label>
+      <label>Tank level <output id="o_spH"></output> cm<input type="range" id="spH" min="6" max="22" step="0.5"></label>
+      <div class="note" id="ssNote"></div>
+      <h4>Known inlet flows</h4>
+      <label>Acid wastewater q<sub>1</sub> <output id="o_q1"></output> mL/s<input type="range" id="q1" min="8" max="25" step="0.1"></label>
+      <label>Buffer q<sub>2</sub> <output id="o_q2"></output> mL/s<input type="range" id="q2" min="0" max="3" step="0.05"></label>
+      <p class="hint">The acid flow is metered, so the twin and the estimator follow it. Buffer and concentration faults (Faults tab) are hidden; the EKF has to estimate them as an acid-load offset.</p>
+      <h4>Scenarios</h4>
+      <div class="presets">
+        <button data-sc="p9">pH 7 → 8.5</button><button data-sc="p5">pH 7 → 6.3</button><button data-sc="load">Acid flow +25 % (measured)</button><button data-sc="conc">Acid strength +25 % (hidden)</button><button data-sc="buf">Buffer surge (hidden)</button><button data-sc="rand">Random acid strength</button>
+      </div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="control" hidden>
+      <h4>pH controller</h4>
+      <label class="row"><input type="radio" name="mode" value="manual"> <span>Manual (hold q<sub>3</sub> and the valve)</span></label>
+      <label class="row"><input type="radio" name="mode" value="pi"> <span>PI on measured pH</span></label>
+      <label class="row"><input type="radio" name="mode" value="gs"> <span>Gain-scheduled PI (gain ∝ 1/titration slope)</span></label>
+      <label class="row"><input type="radio" name="mode" value="inv"> <span>Reaction-invariant PI (controls W<sub>a</sub>, a Wiener inverse)</span></label>
+      <label class="row"><input type="radio" name="mode" value="nmpc"> <span>Nonlinear MPC (q<sub>3</sub> and valve together)</span></label>
+      <div id="ctlBody"></div>
+      <div id="tripBox"></div>
+    </div>
+    <div class="tabpage" data-group="left" data-page="faults" hidden>
+      <p class="hint">Faults act on the plant only. The twin runs the nominal model with the same inputs and flags residuals (Labs → Monitoring).</p>
+      <div id="faultList"></div>
+      <button id="btnClearF" class="wide">Clear all faults</button>
+      <label>Residual alarm threshold <output id="o_thr">1.0</output> (normalised)<input type="range" id="thr" min="0.3" max="4" step="0.1" value="1"></label>
+      <button id="btnResync" class="wide">Re-synchronise the twin with the plant</button>
+    </div>
+    <div class="tabpage" data-group="left" data-page="view" hidden>
+      <label class="row"><input type="checkbox" id="optFlows" checked> <span>Animated flows</span></label>
+      <label class="row"><input type="checkbox" id="optTags" checked> <span>Instrument tags</span></label>
+      <label class="row"><input type="checkbox" id="optValves" checked> <span>Actuator tags</span></label>
+      <label class="row"><input type="checkbox" id="optLabels" checked> <span>Unit names</span></label>
+      <label class="row"><input type="checkbox" id="optSpin"> <span>Slow orbit</span></label>
+      <p class="hint">Click the tank, a feed, the outlet, the pH cell or the control PC to inspect it · double-click to fly there · Esc to go back · E for equations · L for labs · Space to pause.</p>
+      <h4>Indicator colours</h4><div class="legend" id="legend"></div>
+    </div>
+  </aside>
+
+  <main id="stage"></main>
+  <div id="stagebar"><div class="sb-views"><span class="sb-lbl">View</span>
+    <button data-view="overview" class="on">Rig</button><button data-view="tank">Tank</button><button data-view="acid">Acid</button><button data-view="buffer">Buffer</button><button data-view="base">Base</button><button data-view="probe">pH cell</button><button data-view="outlet">Outlet</button><button data-view="daq">Control PC</button>
+  </div></div>
+
+  <aside id="right" class="panel">
+    <div class="card insetcard" hidden><h3 id="inspTitle"></h3><div id="inset" class="inset"></div></div>
+    <div id="inspector" class="card"></div>
+    <div id="charts" class="card">
+      <nav class="ptabs" data-group="charts"><button data-tab="trends" class="on">Trends</button><button data-tab="events">Events</button></nav>
+      <div class="tabpage cpage" data-group="charts" data-page="trends">
+        <div class="trendopts">
+          <select id="trendKey"><option value="ph">pH and level</option><option value="inp">Manipulated inputs</option><option value="chem">Reaction invariants</option><option value="dist">Disturbances</option><option value="econ">Cost and compliance</option><option value="resid">Twin residuals</option></select>
+          <select id="trendWin"><option value="300">last 5 min</option><option value="900">last 15 min</option><option value="1800" selected>last 30 min</option><option value="3600">last 1 h</option><option value="10800">last 3 h</option></select>
+        </div>
+        <canvas id="chTrend"></canvas>
+      </div>
+      <div class="tabpage cpage" data-group="charts" data-page="events" hidden><div class="eventlog"><ol id="eventLog"></ol></div></div>
+    </div>
+  </aside>
+  <div id="eqPanel" hidden><div class="eqtop"><h3>∑ Model equations <small>— general form + live values</small></h3><button id="eqClose">✕</button></div><div id="eqBody"></div></div>
+  <div id="labPanel" hidden>
+    <div class="eqtop"><h3>Labs <small>— experiments run on copies of the live plant, so it keeps running</small></h3><button id="labClose">✕</button></div>
+    <nav class="ptabs labtabs" data-group="lab"><button data-tab="ident" class="on">Identification &amp; tuning</button><button data-tab="ctl">Control comparison</button><button data-tab="design">Titration &amp; design</button><button data-tab="monitor">Monitoring, EKF &amp; diagnosis</button><button data-tab="hybrid">Hybrid modelling</button></nav>
+    <div id="labBody"></div>
+  </div>
+  <div id="busy" hidden>Integrating ten minutes of plant time…</div>
+  <div id="hoverTip" hidden></div>
